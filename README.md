@@ -52,7 +52,21 @@ In the shopping list, choose RU or EN beside **Скачать PDF**. The choice 
 
 ## Release rehearsal
 
-After the main branch CI passes, select **Actions → Release rehearsal → Run workflow** on main. Enter the full 40-character commit SHA you reviewed. If main advanced, review the new commit before retrying. The workflow checks the candidate on a temporary GitHub-hosted runner and records the result in the run summary. It has read-only repository access. Publishing and deployment remain separate.
+After the main branch CI passes, select **Actions → Release rehearsal → Run workflow** on main. Enter the full 40-character commit SHA you reviewed. If main advanced, review the new commit before retrying. The workflow checks the candidate on a temporary GitHub-hosted runner and records the result in the run summary. By default it has read-only repository access and discards the build. Publishing and deployment remain separate.
+
+### Optional signed candidate
+
+Maintainers can select **candidate** to retain the tested `trail-meal-planner.tar.gz` for three days in public Actions artifacts. Configure the `candidate-review` environment on main first, with the designated reviewer, no admin bypass and no secrets. Check the exact revision, artifact ID and file SHA-256 in the build summary before approving. Reject unexpected requests. Approval signs public provenance in Sigstore, which persists beyond artifact expiry. It grants no release or deployment.
+
+A fresh hosted job checks the review, artifact, CI and current main without checking out or running application code. It signs and verifies the file. If main changes, a check fails or the artifact expires, dispatch a new run and review it again. Forks must adapt the repository and reviewer IDs to their own trust policy.
+
+Download the candidate from that run, compare the file SHA-256 with the reviewed digest and verify its provenance using the full reviewed SHA.
+
+```sh
+gh attestation verify trail-meal-planner.tar.gz --repo EltsinDS/trail-meal-planner \
+  --signer-workflow EltsinDS/trail-meal-planner/.github/workflows/rehearsal.yml \
+  --source-ref refs/heads/main --source-digest "$REVIEWED_SHA" --deny-self-hosted-runners
+```
 
 ### Test the approval rule
 

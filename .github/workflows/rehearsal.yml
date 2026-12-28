@@ -6,6 +6,13 @@ on:
         description: Reviewed main commit (full SHA)
         required: true
         type: string
+      candidate:
+        description: Save a public candidate and request approval to sign provenance only
+        type: boolean
+        default: false
+
+env:
+  PAYLOAD: trail-meal-planner.tar.gz
 
 permissions:
   contents: read
@@ -16,11 +23,15 @@ concurrency:
 
 jobs:
   verify-release:
+    outputs:
+      digest: ${{ steps.payload.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Require an explicitly reviewed main revision
         env:
+          SIGN_REQUESTED: ${{ inputs.candidate }}
           REVIEWED_SHA: ${{ inputs.revision }}
         shell: bash
         run: |
@@ -29,12 +40,17 @@ jobs:
           [[ "$GITHUB_REF" == "refs/heads/main" ]] || exit 1
           [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
           [[ "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || exit 1
+          if [[ "$SIGN_REQUESTED" == true ]]; then
+            [[ "$GITHUB_REPOSITORY_ID" == "1515015477" && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
       - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build and verify the deployment candidate
+        env:
+          SAVE_IMAGE: ${{ inputs.candidate }}
         shell: bash
         run: |
           set -euo pipefail
@@ -66,3 +82,96 @@ jobs:
           verify().catch(error => { console.error(error); process.exitCode = 1; });
           JS
           printf 'Verified revision %s, local image %s\n' "$GITHUB_SHA" "$(docker image inspect -f '{{.Id}}' "$image")" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$SAVE_IMAGE" == true ]]; then
+            test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$image")" = linux/amd64
+            test "$(docker inspect -f '{{.Image}}' "$id")" = "$(docker image inspect -f '{{.Id}}' "$image")"
+            docker image save "$image" | gzip -1n > "$PAYLOAD"
+          fi
+      - name: Record the exact file for review
+        if: inputs.candidate
+        id: payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$PAYLOAD" && test ! -L "$PAYLOAD" && test -s "$PAYLOAD" || exit 1
+          digest=$(sha256sum "$PAYLOAD" | cut -d ' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          printf 'Review `%s` at `%s` with SHA-256 `%s`. Approval only signs provenance.\n' "$PAYLOAD" "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save one candidate for three days
+        if: inputs.candidate
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.PAYLOAD }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - name: Link artifact for review
+        if: inputs.candidate
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: echo "Artifact ID $ARTIFACT_ID" >> "$GITHUB_STEP_SUMMARY"
+
+  attest:
+    name: Verify and sign only (${{ needs.verify-release.outputs.digest }})
+    needs: verify-release
+    if: inputs.candidate && github.ref == 'refs/heads/main' && github.repository_id == '1515015477' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: candidate-review
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    env:
+      EXPECTED: ${{ needs.verify-release.outputs.digest }}
+      ARTIFACT_ID: ${{ needs.verify-release.outputs.artifact }}
+    steps:
+      - name: Check approval and candidate identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e 'any(.[]; .state == "approved" and .user.id == 96290649 and any(.environments[]; .name == "candidate-review"))' >/dev/null
+      - name: Retrieve this run's immutable artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.verify-release.outputs.artifact }}
+          merge-multiple: true
+          path: incoming
+          digest-mismatch: error
+      - name: Require the reviewed bytes and current green main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find incoming -mindepth 1 -print)" = "incoming/$PAYLOAD"
+          test -f "incoming/$PAYLOAD"
+          test ! -L "incoming/$PAYLOAD"
+          printf '%s  %s\n' "$EXPECTED" "incoming/$PAYLOAD" | sha256sum --check -
+          ci=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].conclusion')
+          test "$ci" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Sign build provenance without registry access
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: incoming/${{ env.PAYLOAD }}
+          create-storage-record: false
+      - name: Verify this signature and source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh attestation verify "incoming/$PAYLOAD" --bundle "$BUNDLE" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rehearsal.yml" \
+            --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          echo "Verified $PAYLOAD ($EXPECTED). No publication or deployment." >> "$GITHUB_STEP_SUMMARY"
