@@ -111,7 +111,8 @@
 | EXT-01 | Вкладка «Доп.» | Открыть свою раскладку | Отдельная вкладка перед «Закупка» | ✅ |
 | EXT-02 | Добавить доп. продукт | Доп. → Добавить | Строка с unit «кг» | ⏭ |
 | EXT-03 | Без умножения на дни | Доп. продукт qty=2, 3 дня | В закупке qty=2 (не ×3) | ✅ (автотест) |
-| EXT-04 | Сумма с меню | Одинаковое имя в меню и доп. | Суммируется на вкладке «Закупка» | ✅ (автотест) |
+| EXT-UNITS | Разные единицы | Один продукт в кг, г и упаковках | Три отдельных итога | ✅ (автотест) |
+| EXT-04 | Сумма с меню | Одинаковые название и единица в меню и доп. | Суммируется на вкладке «Закупка» | ✅ (автотест) |
 
 ---
 
@@ -160,3 +161,11 @@
 4. `+` → 2 меню → `×` на Меню 2 → модалка → удалить ⏭  
 5. Доп. перед Закупка → добавить продукт → Tab → Закупка → продукт в списке ⏭  
 6. F5 → данные на месте ✅  
+
+## Offline production check
+
+1. Serve the production build at the root of a fresh HTTPS origin or localhost. Leave the first tab online until the service worker is active.
+2. On desktop and a 320 px viewport, create a sample plan, export JSON, import it, and bookmark a detail URL. Note the amounts and the two distinct links.
+3. Stop the test server. Reload the plan list, navigate to the bookmark and reopen the preset from the site root. Export a PDF. Verify the font, amounts and units without a network connection.
+4. Restart with a new build on the same origin. Close all existing tabs to let the waiting worker activate. Check the original links and data. Only the current app cache should remain. An unrelated cache must survive.
+5. Check that the worker ignores other origins, non-GET traffic, API requests, personal exports and unknown navigations. A failed install must leave the previous working build intact.
