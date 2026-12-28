@@ -163,7 +163,7 @@ export default function CustomLayoutsPage() {
                   <Button variant='light' onClick={() => router.push(`/custom/${layout.slug}`)}>
                     Открыть
                   </Button>
-                  <ActionIcon
+                  <ActionIcon data-touch-target
                     variant='subtle'
                     color='red'
                     size='lg'
@@ -188,7 +188,7 @@ export default function CustomLayoutsPage() {
                   <Button variant='light' onClick={() => router.push(`/custom/${layout.slug}`)}>
                     Открыть
                   </Button>
-                  <ActionIcon
+                  <ActionIcon data-touch-target
                     variant='subtle'
                     color='red'
                     aria-label='Удалить раскладку'
@@ -264,6 +264,7 @@ export default function CustomLayoutsPage() {
 
           <TextInput label='Название' value={name} onChange={e => setName(e.target.value)} />
           <NumberInput
+            inputMode="numeric"
             label='Количество человек'
             min={1}
             step={1}
@@ -271,6 +272,7 @@ export default function CustomLayoutsPage() {
             onChange={v => setPeople(typeof v === 'number' ? v : people)}
           />
           <NumberInput
+            inputMode="numeric"
             label='Количество дней'
             min={1}
             max={90}

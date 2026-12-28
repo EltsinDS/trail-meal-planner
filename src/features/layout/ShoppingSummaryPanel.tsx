@@ -60,19 +60,7 @@ export const ShoppingSummaryPanel = memo(function ShoppingSummaryPanel({
 }: ShoppingSummaryPanelProps) {
   return (
     <Stack gap="md">
-      <Stack gap="sm" hiddenFrom="sm">
-        <Group gap="sm">
-          <Badge size="lg" variant="light" color="teal">
-            {people} чел.
-          </Badge>
-          <Badge size="lg" variant="light" color="blue">
-            {days} дн.
-          </Badge>
-        </Group>
-        <PdfExportButton data={exportData} />
-      </Stack>
-
-      <Group justify="space-between" align="flex-start" wrap="wrap" visibleFrom="sm">
+      <Group justify="space-between" align="flex-start" wrap="wrap">
         <Group gap="sm">
           <Badge size="lg" variant="light" color="teal">
             {people} чел.
