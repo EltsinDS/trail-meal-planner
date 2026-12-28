@@ -21,6 +21,7 @@ import { IconTrash } from "@tabler/icons-react";
 import { memo, useCallback, useEffect, useState, type KeyboardEvent } from "react";
 import type { ProductLine } from "@/src/app/types/layout";
 import { newLineId } from "@/src/app/utils/id";
+import { normalizeDecimal, readQuantity } from "@/src/app/utils/quantity";
 import { formatQuantityWithUnit } from "@/src/app/utils/formatNumber";
 
 
@@ -47,7 +48,7 @@ function blurOnEnter(e: KeyboardEvent<HTMLInputElement>) {
 
 function useProductLineDraft(line: ProductLine) {
   const [nameDraft, setNameDraft] = useState(line.name);
-  const [perPersonDraft, setPerPersonDraft] = useState(line.perPerson);
+  const [perPersonDraft, setPerPersonDraft] = useState<string | number>(line.perPerson);
   const [unitDraft, setUnitDraft] = useState(line.unit ?? "");
 
   useEffect(() => {
@@ -98,7 +99,8 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
   };
 
   const commitPerPerson = () => {
-    const nextPerPerson = typeof perPersonDraft === "number" ? perPersonDraft : 0;
+    const nextPerPerson = readQuantity(perPersonDraft) ?? line.perPerson;
+    setPerPersonDraft(nextPerPerson);
     if (nextPerPerson !== line.perPerson) {
       commitPatch({ perPerson: nextPerPerson });
     }
@@ -112,7 +114,30 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
     }
   };
 
-  const displayPerPerson = typeof perPersonDraft === "number" ? perPersonDraft : 0;
+  const quantityInput = (
+    <NumberInput
+      inputMode="decimal"
+      label={layout === "card" ? quantityLabel : undefined}
+      aria-label={quantityLabel}
+      value={perPersonDraft}
+      step={0.001}
+      min={0}
+      allowNegative={false}
+      onInputCapture={event => {
+        // A whole value can arrive in one input event, bypassing key and paste handling.
+        const input = event.currentTarget;
+        const normalized = normalizeDecimal(input.value);
+        if (normalized !== input.value) {
+          const index = input.value.indexOf(",");
+          input.setRangeText(".", index, index + 1, "preserve");
+        }
+      }}
+      onChange={setPerPersonDraft}
+      onBlur={commitPerPerson}
+      onKeyDown={blurOnEnter}
+    />
+  );
+  const displayPerPerson = readQuantity(perPersonDraft) ?? line.perPerson;
   const displayUnit = unitDraft.trim() || undefined;
   const total =
     quantityMode === "absolute" ? displayPerPerson : displayPerPerson * people;
@@ -130,16 +155,7 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
         />
 
         <SimpleGrid cols={3} spacing="xs">
-          <NumberInput
-            inputMode="decimal"
-            label={quantityLabel}
-            aria-label={quantityLabel}
-            value={perPersonDraft}
-            step={0.001}
-            min={0}
-            onChange={(value) => setPerPersonDraft(typeof value === "number" ? value : 0)}
-            onBlur={commitPerPerson}
-          />
+          {quantityInput}
 
           <TextInput
             label={t.unitShort}
@@ -176,15 +192,7 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
         />
       </Table.Td>
       <Table.Td>
-        <NumberInput
-          inputMode="decimal"
-          aria-label={quantityLabel}
-          value={perPersonDraft}
-          step={0.001}
-          min={0}
-          onChange={(value) => setPerPersonDraft(typeof value === "number" ? value : 0)}
-          onBlur={commitPerPerson}
-        />
+        {quantityInput}
       </Table.Td>
       <Table.Td>
         <TextInput
