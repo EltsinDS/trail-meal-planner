@@ -1,18 +1,11 @@
 import type { MealKey, MenuDay, ProductLine } from "@/src/app/types/layout";
 import { calculateShoppingSummary } from "@/src/app/utils/calcShopping";
-import { formatQuantity, formatQuantityWithUnit } from "@/src/app/utils/formatNumber";
-import { formatMenuRepeats } from "@/src/app/utils/menu";
+import { pdfFormat, type PdfLanguage } from "./pdfLocale";
 import { slugify } from "@/src/app/utils/slugify";
 
 const FONT_FILE = "Roboto-Regular.ttf";
 const FONT_NAME = "Roboto";
 const PAGE_MARGIN = 14;
-const MEAL_LABELS: Record<MealKey, string> = {
-  breakfast: "Завтрак",
-  lunch: "Обед",
-  dinner: "Ужин",
-};
-
 export type LayoutPdfData = {
   name: string;
   people: number;
@@ -99,18 +92,18 @@ function getTableEndY(doc: PdfDoc, fallbackY: number) {
   return doc.lastAutoTable?.finalY ?? fallbackY;
 }
 
-function buildDayRows(menu: MenuDay, people: number) {
+function buildDayRows(menu: MenuDay, people: number, copy: ReturnType<typeof pdfFormat>) {
   const rows: string[][] = [];
 
   for (const meal of ["breakfast", "lunch", "dinner"] as MealKey[]) {
     for (const line of menu[meal]) {
       if (!line.name.trim()) continue;
       rows.push([
-        MEAL_LABELS[meal],
+        copy.meals[meal],
         line.name,
-        formatQuantity(line.perPerson),
+        copy.quantity(line.perPerson),
         line.unit?.trim() || "—",
-        formatQuantityWithUnit(line.perPerson * people, line.unit),
+        copy.quantity(line.perPerson * people, line.unit),
       ]);
     }
   }
@@ -124,7 +117,8 @@ function pdfFileName(name: string) {
   return `raskladka-${base}-${date}.pdf`;
 }
 
-export async function exportLayoutPdf(data: LayoutPdfData) {
+export async function exportLayoutPdf(data: LayoutPdfData, language: PdfLanguage = "ru") {
+  const copy = pdfFormat(language, language === "ru" ? "ru-RU" : "en-GB");
   const autoTable = (await import("jspdf-autotable")).default;
   const doc = await createDocument();
   const summary = calculateShoppingSummary(
@@ -142,12 +136,12 @@ export async function exportLayoutPdf(data: LayoutPdfData) {
   y = addHeading(doc, data.name, y, 16);
   y = addParagraph(
     doc,
-    `${data.people} чел. · ${data.days} дн. · экспорт ${new Date().toLocaleString("ru-RU")}`,
+    `${copy.trip(data.people, data.days)} ${copy.date.format(new Date())}`,
     y,
   );
   y = addParagraph(
     doc,
-    `Повторение меню: ${formatMenuRepeats(summary.repeats)}`,
+    `${copy.repetition}: ${summary.repeats.map((n, i) => `${copy.menu} ${i+1} — ${n}×`).join(", ")}`,
     y,
   );
   y += 4;
@@ -157,19 +151,19 @@ export async function exportLayoutPdf(data: LayoutPdfData) {
     const menu = data.menus[menuIndex];
     if (!menu) continue;
     const tableNumber = dayIndex + 1;
-    const rows = buildDayRows(menu, data.people);
+    const rows = buildDayRows(menu, data.people, copy);
 
     if (dayIndex > 0) {
       y = startNewPage(doc);
     }
 
-    y = addHeading(doc, `Таблица ${tableNumber} — День ${tableNumber}`, y, 12);
+    y = addHeading(doc, copy.day(tableNumber), y, 12);
 
     autoTable(doc, {
       ...tableDefaults(),
       startY: y,
-      head: [["Приём пищи", "Продукт", "На 1 чел.", "Ед.", "Итого"]],
-      body: rows.length > 0 ? rows : [["—", "Нет продуктов", "—", "—", "—"]],
+      head: [copy.headers],
+      body: rows.length > 0 ? rows : [["—", copy.emptyDay, "—", "—", "—"]],
       theme: "grid",
     });
 
@@ -177,21 +171,21 @@ export async function exportLayoutPdf(data: LayoutPdfData) {
   }
 
   y = startNewPage(doc);
-  y = addHeading(doc, "Общий итог закупки", y, 13);
-  y = addParagraph(doc, "Сумма всех продуктов на всю поездку", y);
+  y = addHeading(doc, copy.heading, y, 13);
+  y = addParagraph(doc, copy.description, y);
 
   autoTable(doc, {
     ...tableDefaults(),
     startY: y,
-    head: [["Продукт", "Ед.", "Итого"]],
+    head: [copy.summary],
     body:
       summary.totalsByName.length > 0
         ? summary.totalsByName.map((row) => [
             row.name,
             row.unit?.trim() || "—",
-            formatQuantityWithUnit(row.total, row.unit),
+            copy.quantity(row.total, row.unit),
           ])
-        : [["Нет продуктов для расчёта", "—", "—"]],
+        : [[copy.emptyTrip, "—", "—"]],
     theme: "striped",
   });
 

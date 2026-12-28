@@ -39,6 +39,7 @@ export function TripParamsCard({
     <Paper withBorder radius="md" p={{ base: "sm", sm: "md" }} shadow="xs">
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
         <NumberInput
+          inputMode="numeric"
           label="Количество человек"
           description="Умножается на норму каждого продукта"
           min={1}
@@ -49,6 +50,7 @@ export function TripParamsCard({
           onChange={(v) => onPeopleChange?.(typeof v === "number" ? v : people)}
         />
         <NumberInput
+          inputMode="numeric"
           label="Количество дней"
           description="Определяет, сколько раз повторится меню"
           min={1}

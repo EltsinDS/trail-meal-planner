@@ -37,3 +37,7 @@ Roboto Regular (copyright 2015 Google Inc.) comes from [Google Fonts](https://gi
 ## License
 
 The application code is available under the [MIT License](LICENSE). The bundled Roboto font retains its [Apache 2.0 license](public/fonts/LICENSE.txt).
+
+### PDF language
+
+In the shopping list, choose RU or EN beside **Скачать PDF**. The choice is saved on the current device. It changes meal labels, table headings, dates and decimal formatting in the PDF. Plan names, product names, quantities and units keep their original meaning. The editor remains in Russian.

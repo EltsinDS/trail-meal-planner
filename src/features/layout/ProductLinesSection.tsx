@@ -125,6 +125,7 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
     return (
       <>
         <TextInput
+          aria-label="Название продукта"
           placeholder="Название продукта"
           value={nameDraft}
           onChange={(e) => setNameDraft(e.target.value)}
@@ -134,7 +135,9 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
 
         <SimpleGrid cols={3} spacing="xs">
           <NumberInput
+            inputMode="decimal"
             label={quantityLabel}
+            aria-label={quantityLabel}
             value={perPersonDraft}
             step={0.001}
             min={0}
@@ -168,6 +171,7 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
     <>
       <Table.Td>
         <TextInput
+          aria-label="Название продукта"
           placeholder="Название продукта"
           value={nameDraft}
           onChange={(e) => setNameDraft(e.target.value)}
@@ -177,6 +181,8 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
       </Table.Td>
       <Table.Td>
         <NumberInput
+          inputMode="decimal"
+          aria-label={quantityLabel}
           value={perPersonDraft}
           step={0.001}
           min={0}
@@ -186,6 +192,7 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
       </Table.Td>
       <Table.Td>
         <TextInput
+          aria-label="Единица измерения"
           placeholder="кг"
           value={unitDraft}
           onChange={(e) => setUnitDraft(e.target.value)}
@@ -270,7 +277,7 @@ const ProductLineCard = memo(
 
           {isEditable ? (
             <Group justify="flex-end">
-              <ActionIcon
+              <ActionIcon data-touch-target
                 variant="subtle"
                 color="red"
                 aria-label="Удалить продукт"
@@ -359,7 +366,7 @@ function ProductLinesTable({
                 )}
                 {isEditable ? (
                   <Table.Td>
-                    <ActionIcon
+                    <ActionIcon data-touch-target
                       variant="subtle"
                       color="red"
                       aria-label="Удалить продукт"
