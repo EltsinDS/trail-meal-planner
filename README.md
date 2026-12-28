@@ -33,3 +33,7 @@ The Docker build runs lint, Vitest and the Next.js production build. The runtime
 English localization, regional units, accessible mobile editing, offline use and localized landing pages. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 
 Roboto Regular (copyright 2015 Google Inc.) comes from [Google Fonts](https://github.com/googlefonts/roboto-2/blob/main/src/hinted/Roboto-Regular.ttf) under the [Apache 2.0 font license](public/fonts/LICENSE.txt).
+
+## License
+
+The application code is available under the [MIT License](LICENSE). The bundled Roboto font retains its [Apache 2.0 license](public/fonts/LICENSE.txt).
