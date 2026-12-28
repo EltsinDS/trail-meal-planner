@@ -1,8 +1,10 @@
 'use client'
 
 import { PresetLayoutDetail } from '@/src/features/layout/PresetLayoutDetail'
-import { examplePreset } from '@/src/presets/examplePreset'
+import { useLanguage } from '@/src/app/language'
+import { sampleFor } from '@/src/presets/examplePreset'
 
 export default function PresetPage() {
-  return <PresetLayoutDetail preset={examplePreset} />
+  const { language } = useLanguage()
+  return <PresetLayoutDetail preset={sampleFor(language)} />
 }

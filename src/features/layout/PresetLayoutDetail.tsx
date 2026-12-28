@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/app/language";
 import { Stack, Tabs } from "@mantine/core";
 import type { LayoutPreset } from "@/src/app/types/layout";
 import { calculateShoppingSummary } from "@/src/app/utils/calcShopping";
@@ -15,6 +16,7 @@ import { menuTabValue } from "@/src/app/utils/menu";
 import { useCallback, useMemo, useState } from "react";
 
 export function PresetLayoutDetail({ preset }: { preset: LayoutPreset }) {
+  const { t } = useLanguage();
   const [people, setPeople] = useState(1);
   const [days, setDays] = useState(3);
 
@@ -50,8 +52,8 @@ export function PresetLayoutDetail({ preset }: { preset: LayoutPreset }) {
     <Stack gap="lg">
       <LayoutPageHeader
         title={preset.name}
-        subtitle="Просмотр предустановленной раскладки. Продукты нельзя редактировать — только параметры поездки для расчёта."
-        badge="Пресет"
+        subtitle={t.sampleHint}
+        badge={t.sample}
         actions={<InstructionsButton />}
       />
 

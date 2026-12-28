@@ -4,6 +4,7 @@ import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { useEffect, type PropsWithChildren } from "react";
+import { LanguageProvider } from "../language";
 import { appTheme } from "@/src/app/theme";
 
 export function AppProviders({ children }: PropsWithChildren) {
@@ -17,7 +18,7 @@ export function AppProviders({ children }: PropsWithChildren) {
     <MantineProvider theme={appTheme} defaultColorScheme="light">
       <ModalsProvider>
         <Notifications position="top-right" />
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </ModalsProvider>
     </MantineProvider>
   );

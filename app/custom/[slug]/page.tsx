@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/app/language";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Stack, Text, Title } from "@mantine/core";
 import { useLocalStorageState } from "@/src/app/hooks/useLocalStorageState";
@@ -16,6 +17,7 @@ type StorageState = {
 };
 
 export default function CustomLayoutDetailsPage() {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const slug = getCustomLayoutSlugFromPathname(pathname);
   const router = useRouter();
@@ -82,23 +84,23 @@ export default function CustomLayoutDetailsPage() {
   if (!slug) {
     return (
       <Stack gap="md">
-        <Title order={2}>Некорректный адрес</Title>
-        <Text c="dimmed">Не удалось определить раскладку по ссылке.</Text>
-        <Button onClick={() => router.push("/custom")}>Назад к списку</Button>
+        <Title order={2}>{t.invalidAddress}</Title>
+        <Text c="dimmed">{t.invalidHint}</Text>
+        <Button onClick={() => router.push("/custom")}>{t.back}</Button>
       </Stack>
     );
   }
 
   if (!hydrated || (!layout && !recheckDone)) {
-    return <Text>Загрузка...</Text>;
+    return <Text>{t.loading}</Text>;
   }
 
   if (!layout) {
     return (
       <Stack gap="md">
-        <Title order={2}>Раскладка не найдена</Title>
-        <Text c="dimmed">Возможно, она была удалена или вы очистили localStorage.</Text>
-        <Button onClick={() => router.push("/custom")}>Назад к списку</Button>
+        <Title order={2}>{t.missingPlan}</Title>
+        <Text c="dimmed">{t.missingHint}</Text>
+        <Button onClick={() => router.push("/custom")}>{t.back}</Button>
       </Stack>
     );
   }

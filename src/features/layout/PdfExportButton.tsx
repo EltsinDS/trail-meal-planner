@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/app/language";
 import { Button, Group, NativeSelect } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconDownload } from "@tabler/icons-react";
@@ -10,24 +11,25 @@ import type { LayoutPdfData } from "@/src/app/utils/exportLayoutPdf";
 import { exportLayoutPdf } from "@/src/app/utils/exportLayoutPdf";
 
 export function PdfExportButton({ data }: { data: LayoutPdfData }) {
+  const { t, language: interfaceLanguage } = useLanguage();
   const isMobile = useIsMobile();
   const [loading, setLoading] = useState(false);
 
-  const { value, setValue } = useLocalStorageState("trail_pdf_language", "ru");
-  const language = value === "en" ? "en" : "ru";
+  const { value, setValue } = useLocalStorageState("trail_pdf_language", "");
+  const language = value === "en" || value === "ru" ? value : interfaceLanguage;
   const handleExport = async () => {
     setLoading(true);
     try {
       await exportLayoutPdf(data, language);
       notifications.show({
-        title: "PDF сохранён",
-        message: "Файл с раскладкой и списком закупки скачан",
+        title: t.pdfSaved,
+        message: t.pdfDownloaded,
         color: "teal",
       });
-    } catch (error) {
+    } catch {
       notifications.show({
-        title: "Не удалось создать PDF",
-        message: error instanceof Error ? error.message : "Попробуйте ещё раз",
+        title: t.pdfError,
+        message: t.retry,
         color: "red",
       });
     } finally {
@@ -38,7 +40,7 @@ export function PdfExportButton({ data }: { data: LayoutPdfData }) {
   return (
     <Group gap="xs" wrap="nowrap" w={isMobile ? "100%" : undefined}>
       <NativeSelect
-        aria-label="Язык PDF"
+        aria-label={t.pdfLanguage}
         value={language}
         data={[
           { label: "RU", value: "ru" },
@@ -57,7 +59,7 @@ export function PdfExportButton({ data }: { data: LayoutPdfData }) {
         loading={loading}
         onClick={() => void handleExport()}
       >
-        Скачать PDF
+        {t.download}
       </Button>
     </Group>
   );

@@ -18,6 +18,6 @@ export function parseMenuTabIndex(tabValue: string): number | null {
   return Number(match[1]);
 }
 
-export function formatMenuRepeats(repeats: number[]) {
-  return repeats.map((count, index) => `Меню ${index + 1} — ${count}×`).join(", ");
+export function formatMenuRepeats(repeats: number[], label = "Меню") {
+  return repeats.map((count, index) => `${label} ${index + 1} — ${count}×`).join(", ");
 }
