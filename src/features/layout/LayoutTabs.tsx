@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/app/language";
 import { ActionIcon, Box, Group, Paper, ScrollArea, Tabs, Tooltip } from "@mantine/core";
 import { IconPlus, IconX } from "@tabler/icons-react";
 import type { PropsWithChildren } from "react";
@@ -28,6 +29,7 @@ function MenuTabs({
   onRemoveMenu?: (menuIndex: number) => void;
   isDesktop: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <Group gap={isDesktop ? 4 : 6} wrap="nowrap" align="center" style={{ width: "max-content" }}>
       <Tabs.List
@@ -37,15 +39,15 @@ function MenuTabs({
         {Array.from({ length: menuCount }, (_, index) => (
           <Tabs.Tab key={menuTabValue(index)} value={menuTabValue(index)}>
             <Group gap={6} wrap="nowrap" align="center">
-              Меню {index + 1}
+              {t.menu} {index + 1}
               {onRemoveMenu && menuCount > 1 ? (
-                <Tooltip label={`Удалить меню ${index + 1}`} withArrow>
+                <Tooltip label={t.removeMenu(index + 1)} withArrow>
                   <ActionIcon
                     component="span"
                     variant="subtle"
                     color="red"
                     size="xs"
-                    aria-label={`Удалить меню ${index + 1}`}
+                    aria-label={t.removeMenu(index + 1)}
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
@@ -62,12 +64,12 @@ function MenuTabs({
 
         {onAddMenu ? (
           <Box component="span" style={{ display: "inline-flex", alignSelf: "center" }}>
-            <Tooltip label="Добавить меню" withArrow>
+            <Tooltip label={t.addMenu} withArrow>
               <ActionIcon
                 variant="light"
                 color="teal"
                 size={isDesktop ? "sm" : "md"}
-                aria-label="Добавить меню"
+                aria-label={t.addMenu}
                 onClick={onAddMenu}
                 mx={4}
               >
@@ -77,8 +79,8 @@ function MenuTabs({
           </Box>
         ) : null}
 
-        {showExtraProductsTab ? <Tabs.Tab value="extra">Доп.</Tabs.Tab> : null}
-        <Tabs.Tab value="buy">Закупка</Tabs.Tab>
+        {showExtraProductsTab ? <Tabs.Tab value="extra">{t.extraTab}</Tabs.Tab> : null}
+        <Tabs.Tab value="buy">{t.shopping}</Tabs.Tab>
       </Tabs.List>
     </Group>
   );

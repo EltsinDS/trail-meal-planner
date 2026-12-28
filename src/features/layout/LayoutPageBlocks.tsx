@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/app/language";
 import {
   Badge,
   Box,
@@ -35,13 +36,14 @@ export function TripParamsCard({
   peopleReadOnly = false,
   daysReadOnly = false,
 }: TripParamsProps) {
+  const { t } = useLanguage();
   return (
     <Paper withBorder radius="md" p={{ base: "sm", sm: "md" }} shadow="xs">
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
         <NumberInput
           inputMode="numeric"
-          label="Количество человек"
-          description="Умножается на норму каждого продукта"
+          label={t.people}
+          description={t.peopleHint}
           min={1}
           step={1}
           value={people}
@@ -51,8 +53,8 @@ export function TripParamsCard({
         />
         <NumberInput
           inputMode="numeric"
-          label="Количество дней"
-          description="Определяет, сколько раз повторится меню"
+          label={t.days}
+          description={t.daysHint}
           min={1}
           max={90}
           step={1}
@@ -108,96 +110,81 @@ export function LayoutPageHeader({
 }
 
 function InstructionsContent() {
+  const { t } = useLanguage();
   return (
     <Stack gap="md">
       <div>
         <Text fw={600} mb="xs">
-          Что такое раскладка
+          {t.what}
         </Text>
         <Text size="sm">
-          Раскладка — это меню на 3 дня (завтрак, обед, ужин), которое повторяется по кругу на всю
-          поездку. День 1 → меню 1, день 2 → меню 2, день 3 → меню 3, день 4 → снова меню 1 и так
-          далее.
+          {t.whatText}
         </Text>
       </div>
 
       <div>
         <Text fw={600} mb="xs">
-          Как создать свою раскладку
+          {t.createHelp}
         </Text>
         <List size="sm" spacing="xs">
           <List.Item>
-            Перейдите на вкладку «Своя раскладка» и нажмите «Создать из предустановленной» или
-            «Создать пустую».
+            {t.createStep}
           </List.Item>
           <List.Item>
-            Укажите название, количество человек и дней. Название можно изменить позже — адрес
-            страницы обновится автоматически.
+            {t.nameStep}
           </List.Item>
           <List.Item>
-            «Из предустановленной» копирует пример с 3 меню. «Пустая» создаёт одно пустое меню —
-            продукты и дополнительные меню добавляете сами.
+            {t.sourceStep}
           </List.Item>
           <List.Item>
-            Все свои раскладки сохраняются в браузере (localStorage) и доступны в списке на вкладке
-            «Своя раскладка».
+            {t.storageStep}
           </List.Item>
         </List>
       </div>
 
       <div>
         <Text fw={600} mb="xs">
-          Как добавлять и редактировать продукты
+          {t.editHelp}
         </Text>
         <List size="sm" spacing="xs">
           <List.Item>
-            Вкладки «Меню 1», «Меню 2» и т.д. содержат завтрак, обед и ужин. В своей раскладке
-            можно добавить меню кнопкой «+» рядом с вкладками.
+            {t.menuStep}
           </List.Item>
           <List.Item>
-            Нажмите «Добавить», чтобы создать новую строку. Укажите название и количество на 1
-            человека.
+            {t.addStep}
           </List.Item>
           <List.Item>
-            Кнопка с корзиной удаляет строку. Даже если удалить все продукты, таблицы останутся —
-            можно снова добавить позиции.
+            {t.deleteStep}
           </List.Item>
           <List.Item>
-            Указывайте единицу измерения одинаково во всех меню. Например, для риса везде пишите
-            «г», если хотите получить итог в граммах.
+            {t.unitsStep}
           </List.Item>
         </List>
       </div>
 
       <div>
         <Text fw={600} mb="xs">
-          Как считается закупка
+          {t.mathHelp}
         </Text>
         <List size="sm" spacing="xs">
           <List.Item>
-            Итог по продукту из меню = количество на 1 человека × число людей × число повторов
-            соответствующего меню за поездку.
+            {t.portionStep}
           </List.Item>
           <List.Item>
-            На вкладке «Закупка» складываются количества с одинаковым названием и единицей измерения.
-            Килограммы, граммы, упаковки и строки без единицы показываются отдельно.
+            {t.totalsStep}
           </List.Item>
           <List.Item>
-            Доп. продукты (только в своих раскладках, вкладка «Доп.» перед «Закупка») — разовая
-            закупка: количество без умножения на дни; учитываются в общей закупке на вкладке
-            «Закупка».
+            {t.extraStep}
           </List.Item>
         </List>
       </div>
 
       <div>
         <Text fw={600} mb="xs">
-          Предустановленная раскладка
+          {t.sampleHelp}
         </Text>
         <Text size="sm">
-          На вкладке «Предустановленная» можно посмотреть пример и посчитать закупку, меняя только
-          количество людей и дней. Продукты в пресете нельзя редактировать — для этого создайте свою
-          копию.
+          {t.sampleStep}
         </Text>
       </div>
     </Stack>
@@ -205,6 +192,7 @@ function InstructionsContent() {
 }
 
 export function InstructionsButton({ size = "sm" }: { size?: "xs" | "sm" | "md" }) {
+  const { t } = useLanguage();
   const [opened, setOpened] = useState(false);
   const isMobile = useIsMobile();
   const isDesktop = useIsDesktop();
@@ -218,13 +206,13 @@ export function InstructionsButton({ size = "sm" }: { size?: "xs" | "sm" | "md" 
         leftSection={<IconBook size={16} />}
         onClick={() => setOpened(true)}
       >
-        {isDesktop ? "Инструкция по составлению раскладки" : "Инструкция"}
+        {isDesktop ? t.instructions : t.help}
       </Button>
 
       <Modal
         opened={opened}
         onClose={() => setOpened(false)}
-        title="Инструкция по составлению раскладки"
+        title={t.instructions}
         size={isMobile ? "100%" : "lg"}
         fullScreen={isMobile}
         centered={!isMobile}

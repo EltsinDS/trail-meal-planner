@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/app/language";
 import {
   ActionIcon,
   Badge,
@@ -20,14 +21,8 @@ import { IconTrash } from "@tabler/icons-react";
 import { memo, useCallback, useEffect, useState, type KeyboardEvent } from "react";
 import type { ProductLine } from "@/src/app/types/layout";
 import { newLineId } from "@/src/app/utils/id";
-import { DEFAULT_PRODUCT_UNIT } from "@/src/app/constants/products";
 import { formatQuantityWithUnit } from "@/src/app/utils/formatNumber";
 
-const mealColors: Record<string, string> = {
-  Завтрак: "orange",
-  Обед: "yellow",
-  Ужин: "grape",
-};
 
 export type ProductLinesSectionProps = {
   title: string;
@@ -88,6 +83,7 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
   onChangeLines: (next: ProductLine[]) => void;
   layout: "card" | "table";
 }) {
+  const { t } = useLanguage();
   const { nameDraft, setNameDraft, perPersonDraft, setPerPersonDraft, unitDraft, setUnitDraft } =
     useProductLineDraft(line);
 
@@ -125,8 +121,8 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
     return (
       <>
         <TextInput
-          aria-label="Название продукта"
-          placeholder="Название продукта"
+          aria-label={t.itemName}
+          placeholder={t.itemName}
           value={nameDraft}
           onChange={(e) => setNameDraft(e.target.value)}
           onBlur={commitName}
@@ -146,8 +142,8 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
           />
 
           <TextInput
-            label="Ед."
-            placeholder="кг, уп…"
+            label={t.unitShort}
+            placeholder={t.unitHint}
             value={unitDraft}
             onChange={(e) => setUnitDraft(e.target.value)}
             onBlur={commitUnit}
@@ -156,7 +152,7 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
 
           <div>
             <Text size="xs" c="dimmed">
-              Итог
+              {t.total}
             </Text>
             <Text size="sm" fw={500}>
               {formatQuantityWithUnit(total, displayUnit)}
@@ -171,8 +167,8 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
     <>
       <Table.Td>
         <TextInput
-          aria-label="Название продукта"
-          placeholder="Название продукта"
+          aria-label={t.itemName}
+          placeholder={t.itemName}
           value={nameDraft}
           onChange={(e) => setNameDraft(e.target.value)}
           onBlur={commitName}
@@ -192,8 +188,8 @@ const EditableProductLineFields = memo(function EditableProductLineFields({
       </Table.Td>
       <Table.Td>
         <TextInput
-          aria-label="Единица измерения"
-          placeholder="кг"
+          aria-label={t.unit}
+          placeholder={t.kilogram}
           value={unitDraft}
           onChange={(e) => setUnitDraft(e.target.value)}
           onBlur={commitUnit}
@@ -227,6 +223,7 @@ const ProductLineCard = memo(
     quantityLabel: string;
     onChangeLines: (next: ProductLine[]) => void;
   }) {
+  const { t } = useLanguage();
     const total = quantityMode === "absolute" ? line.perPerson : line.perPerson * people;
 
     return (
@@ -258,14 +255,14 @@ const ProductLineCard = memo(
 
                 <div>
                   <Text size="xs" c="dimmed">
-                    Ед.
+                    {t.unitShort}
                   </Text>
                   <Text size="sm">{line.unit?.trim() || "—"}</Text>
                 </div>
 
                 <div>
                   <Text size="xs" c="dimmed">
-                    Итог
+                    {t.total}
                   </Text>
                   <Text size="sm" fw={500}>
                     {formatQuantityWithUnit(total, line.unit)}
@@ -280,7 +277,7 @@ const ProductLineCard = memo(
               <ActionIcon data-touch-target
                 variant="subtle"
                 color="red"
-                aria-label="Удалить продукт"
+                aria-label={t.deleteItem}
                 onClick={() => onChangeLines(lines.filter((item) => item.id !== line.id))}
               >
                 <IconTrash size={16} />
@@ -315,15 +312,16 @@ function ProductLinesTable({
   quantityLabel: string;
   onChangeLines: (next: ProductLine[]) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <ScrollArea type="auto" offsetScrollbars>
       <Table striped highlightOnHover withTableBorder style={{ minWidth: 680 }}>
         <Table.Thead>
           <Table.Tr>
-            <Table.Th>Продукт</Table.Th>
+            <Table.Th>{t.item}</Table.Th>
             <Table.Th style={{ width: 120 }}>{quantityLabel}</Table.Th>
-            <Table.Th style={{ width: 72 }}>Ед.</Table.Th>
-            <Table.Th style={{ width: 120 }}>Итог</Table.Th>
+            <Table.Th style={{ width: 72 }}>{t.unitShort}</Table.Th>
+            <Table.Th style={{ width: 120 }}>{t.total}</Table.Th>
             {isEditable ? <Table.Th style={{ width: 48 }} /> : null}
           </Table.Tr>
         </Table.Thead>
@@ -369,7 +367,7 @@ function ProductLinesTable({
                     <ActionIcon data-touch-target
                       variant="subtle"
                       color="red"
-                      aria-label="Удалить продукт"
+                      aria-label={t.deleteItem}
                       onClick={() =>
                         onChangeLines(lines.filter((item) => item.id !== line.id))
                       }
@@ -394,9 +392,17 @@ export const ProductLinesSection = memo(function ProductLinesSection({
   isEditable,
   onChangeLines,
   quantityMode = "perPerson",
-  quantityLabel = "На 1 чел",
-  defaultUnit = DEFAULT_PRODUCT_UNIT,
+  quantityLabel: label,
+  defaultUnit: unit,
 }: ProductLinesSectionProps) {
+  const { t } = useLanguage();
+  const quantityLabel = label ?? t.portion;
+  const defaultUnit = unit ?? t.kilogram;
+  const mealColors: Record<string, string> = {
+    [t.breakfast]: "orange",
+    [t.lunch]: "yellow",
+    [t.dinner]: "grape",
+  };
   const mealColor = mealColors[title] ?? "teal";
 
   const addLine = useCallback(() => {
@@ -414,20 +420,20 @@ export const ProductLinesSection = memo(function ProductLinesSection({
             {title}
           </Badge>
           <Text size="sm" c="dimmed">
-            {lines.length} поз.
+            {lines.length} {lines.length === 1 ? t.itemShort : t.items}
           </Text>
         </Group>
 
         {isEditable ? (
           <Button size="xs" variant="light" onClick={addLine}>
-            Добавить
+            {t.add}
           </Button>
         ) : null}
       </Group>
 
       {lines.length === 0 ? (
         <Text c="dimmed" size="sm">
-          Пока пусто
+          {t.empty}
         </Text>
       ) : (
         <>
@@ -479,6 +485,7 @@ export const MenuDayPanel = memo(function MenuDayPanel({
   isEditable: boolean;
   onChangeMeal: (meal: "breakfast" | "lunch" | "dinner", lines: ProductLine[]) => void;
 }) {
+  const { t } = useLanguage();
   const onBreakfastChange = useCallback(
     (next: ProductLine[]) => onChangeMeal("breakfast", next),
     [onChangeMeal],
@@ -495,27 +502,27 @@ export const MenuDayPanel = memo(function MenuDayPanel({
   return (
     <Stack gap="md">
       <Title order={5} hiddenFrom="sm">
-        День цикла {menuIndex + 1}
+        {t.cycleDay} {menuIndex + 1}
       </Title>
       <Title order={4} visibleFrom="sm">
-        День цикла {menuIndex + 1}
+        {t.cycleDay} {menuIndex + 1}
       </Title>
       <ProductLinesSection
-        title="Завтрак"
+        title={t.breakfast}
         lines={breakfast}
         people={people}
         isEditable={isEditable}
         onChangeLines={onBreakfastChange}
       />
       <ProductLinesSection
-        title="Обед"
+        title={t.lunch}
         lines={lunch}
         people={people}
         isEditable={isEditable}
         onChangeLines={onLunchChange}
       />
       <ProductLinesSection
-        title="Ужин"
+        title={t.dinner}
         lines={dinner}
         people={people}
         isEditable={isEditable}

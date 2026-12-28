@@ -2,11 +2,13 @@
 
 Plan food for a group hike or camping trip. Choose a repeating menu, enter the number of people and days, and get a shopping list with quantities. Export a printable PDF for the trail or a JSON file for editing on another device.
 
-The interface is currently in Russian. Open **Предустановленная** for the three-day sample, then **Закупка** for the shopping list. Use **Своя раскладка** to create or copy a plan.
+Select **RU** or **EN** in the header. Russian is the default. The browser remembers your choice, including offline. Open **Sample plan** to try a three-day menu, then **Shopping** to see the totals. Use **My plans** to start a blank plan or copy the example.
+
+Changing the interface language translates the built-in sample. A copy keeps the ingredient names and units it had when created. Your own text, plan links and JSON exports stay intact. PDF headings follow the interface until you choose a PDF language separately.
 
 ## Data portability
 
-Custom plans live in browser storage for the current site. Under **Свои раскладки**, use **Экспорт JSON** before switching browsers or domains. Use **Импорт JSON** on the destination. Version 1 accepts files up to 5 MiB. Imported plans get unique links. Existing plans keep their links. PDF generation runs locally in the browser.
+Custom plans live in browser storage for the current site. Under **My plans**, use **Export JSON** before switching browsers or domains. Use **Import JSON** on the destination. Version 1 accepts files up to 5 MiB. Imported plans get unique links. Existing plans keep their links. PDF generation runs locally in the browser.
 
 ## Offline use
 

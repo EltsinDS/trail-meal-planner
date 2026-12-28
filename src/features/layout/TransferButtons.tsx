@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/app/language";
 import { useState } from "react";
 import { Button, FileButton, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function TransferButtons({ layouts, save }: Props) {
+  const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
 
   function download() {
@@ -24,7 +26,7 @@ export function TransferButtons({ layouts, save }: Props) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch {
-      notifications.show({ color: "red", message: "Проверьте раскладки и размер файла (до 5 МБ)." });
+      notifications.show({ color: "red", message: t.exportError });
     }
   }
 
@@ -35,12 +37,12 @@ export function TransferButtons({ layouts, save }: Props) {
       if (file.size > maxTransferBytes) throw new Error("Too large");
       const next = importPlans(await file.text(), layouts);
       if (save(next)) {
-        notifications.show({ message: `Добавлено раскладок: ${next.length - layouts.length}` });
+        notifications.show({ message: `${t.importCount} ${next.length - layouts.length}` });
       } else {
-        notifications.show({ color: "red", message: "Список изменился или нет места. Обновите страницу и повторите импорт." });
+        notifications.show({ color: "red", message: t.storageError });
       }
     } catch {
-      notifications.show({ color: "red", message: "Выберите JSON с раскладками до 5 МБ, сохранённый в этом приложении." });
+      notifications.show({ color: "red", message: t.importError });
     } finally {
       setBusy(false);
     }
@@ -49,9 +51,9 @@ export function TransferButtons({ layouts, save }: Props) {
   return (
     <Group gap="xs">
       <FileButton onChange={upload} accept=".json,application/json">
-        {props => <Button {...props} variant="light" size="xs" loading={busy} leftSection={<IconUpload size={15} />}>Импорт JSON</Button>}
+        {props => <Button {...props} variant="light" size="xs" loading={busy} leftSection={<IconUpload size={15} />}>{t.importJson}</Button>}
       </FileButton>
-      <Button variant="light" size="xs" disabled={!layouts.length} onClick={download} leftSection={<IconDownload size={15} />}>Экспорт JSON</Button>
+      <Button variant="light" size="xs" disabled={!layouts.length} onClick={download} leftSection={<IconDownload size={15} />}>{t.exportJson}</Button>
     </Group>
   );
 }

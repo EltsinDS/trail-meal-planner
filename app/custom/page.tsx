@@ -1,5 +1,6 @@
 'use client'
 
+import { useLanguage } from "@/src/app/language";
 import { useCallback, useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -33,6 +34,7 @@ type StorageState = {
 type CreateSource = 'preset' | 'empty'
 
 export default function CustomLayoutsPage() {
+  const { t, language } = useLanguage();
   const router = useRouter()
   const isMobile = useIsMobile()
   const { value: storage, setValue: setStorage, hydrated, replaceIfCurrent } = useLocalStorageState<StorageState>(
@@ -64,11 +66,11 @@ export default function CustomLayoutsPage() {
   )
 
   const createLayout = () => {
-    const layoutName = name.trim() || 'Новая раскладка'
+    const layoutName = name.trim() || t.newPlan
     const nextSlug = makeUniqueSlug(layoutName, slugs)
     const custom =
       source === 'preset'
-        ? clonePresetToCustom({ slug: nextSlug, name: layoutName, people, days })
+        ? clonePresetToCustom({ slug: nextSlug, name: layoutName, people, days }, language)
         : createEmptyCustom({ slug: nextSlug, name: layoutName, people, days })
 
     const nextStorage: StorageState = {
@@ -93,14 +95,13 @@ export default function CustomLayoutsPage() {
       <Stack gap='sm'>
         <div>
           <Title order={3} hiddenFrom='sm'>
-            Свои раскладки
+            {t.plans}
           </Title>
           <Title order={2} visibleFrom='sm'>
-            Свои раскладки
+            {t.plans}
           </Title>
           <Text c='dimmed' size='sm' maw={{ base: undefined, sm: 560 }}>
-            Создавайте копии из пресета или пустые раскладки, редактируйте меню и возвращайтесь к
-            сохранённым вариантам.
+            {t.intro}
           </Text>
         </div>
         <InstructionsButton />
@@ -113,20 +114,20 @@ export default function CustomLayoutsPage() {
       {storage.layouts.length === 0 ? (
         <Card withBorder radius='md' padding='lg' shadow='xs'>
           <Stack gap='sm' align='stretch'>
-            <Text c='dimmed'>Пока нет сохранённых раскладок.</Text>
+            <Text c='dimmed'>{t.noPlans}</Text>
             <Stack gap='xs' hiddenFrom='sm'>
               <Button
                 leftSection={<IconPlus size={16} />}
                 onClick={() => openCreateModal('preset')}
               >
-                Создать из предустановленной
+                {t.copySample}
               </Button>
               <Button
                 variant='default'
                 leftSection={<IconPlus size={16} />}
                 onClick={() => openCreateModal('empty')}
               >
-                Создать пустую
+                {t.createBlank}
               </Button>
             </Stack>
             <Group visibleFrom='sm'>
@@ -134,14 +135,14 @@ export default function CustomLayoutsPage() {
                 leftSection={<IconPlus size={16} />}
                 onClick={() => openCreateModal('preset')}
               >
-                Создать из предустановленной
+                {t.copySample}
               </Button>
               <Button
                 variant='default'
                 leftSection={<IconPlus size={16} />}
                 onClick={() => openCreateModal('empty')}
               >
-                Создать пустую
+                {t.createBlank}
               </Button>
             </Group>
           </Stack>
@@ -156,18 +157,18 @@ export default function CustomLayoutsPage() {
                     {layout.name}
                   </Text>
                   <Text size='sm' c='dimmed'>
-                    {layout.people} чел · {layout.days} дн.
+                    {layout.people} {t.peopleShort(layout.people)} · {layout.days} {t.daysShort(layout.days)}
                   </Text>
                 </div>
                 <Group grow>
                   <Button variant='light' onClick={() => router.push(`/custom/${layout.slug}`)}>
-                    Открыть
+                    {t.open}
                   </Button>
                   <ActionIcon data-touch-target
                     variant='subtle'
                     color='red'
                     size='lg'
-                    aria-label='Удалить раскладку'
+                    aria-label={t.deletePlan}
                     onClick={() => deleteLayout(layout.slug)}
                   >
                     <IconTrash size={18} />
@@ -181,17 +182,17 @@ export default function CustomLayoutsPage() {
                     {layout.name}
                   </Text>
                   <Text size='sm' c='dimmed'>
-                    {layout.people} чел · {layout.days} дн.
+                    {layout.people} {t.peopleShort(layout.people)} · {layout.days} {t.daysShort(layout.days)}
                   </Text>
                 </div>
                 <Group gap='xs' wrap='nowrap'>
                   <Button variant='light' onClick={() => router.push(`/custom/${layout.slug}`)}>
-                    Открыть
+                    {t.open}
                   </Button>
                   <ActionIcon data-touch-target
                     variant='subtle'
                     color='red'
-                    aria-label='Удалить раскладку'
+                    aria-label={t.deletePlan}
                     onClick={() => deleteLayout(layout.slug)}
                   >
                     <IconTrash size={18} />
@@ -207,14 +208,14 @@ export default function CustomLayoutsPage() {
               leftSection={<IconPlus size={16} />}
               onClick={() => openCreateModal('preset')}
             >
-              Создать из предустановленной
+              {t.copySample}
             </Button>
             <Button
               variant='default'
               leftSection={<IconPlus size={16} />}
               onClick={() => openCreateModal('empty')}
             >
-              Создать пустую
+              {t.createBlank}
             </Button>
           </Stack>
 
@@ -224,14 +225,14 @@ export default function CustomLayoutsPage() {
               leftSection={<IconPlus size={16} />}
               onClick={() => openCreateModal('preset')}
             >
-              Создать из предустановленной
+              {t.copySample}
             </Button>
             <Button
               variant='default'
               leftSection={<IconPlus size={16} />}
               onClick={() => openCreateModal('empty')}
             >
-              Создать пустую
+              {t.createBlank}
             </Button>
           </Group>
         </Stack>
@@ -240,7 +241,7 @@ export default function CustomLayoutsPage() {
       <Modal
         opened={modalOpen}
         onClose={() => setModalOpen(false)}
-        title='Новая раскладка'
+        title={t.newPlan}
         centered={!isMobile}
         fullScreen={isMobile}
         size={isMobile ? '100%' : 'md'}
@@ -251,21 +252,21 @@ export default function CustomLayoutsPage() {
             value={source}
             onChange={value => setSource(value as CreateSource)}
             data={[
-              { label: 'Из пресета', value: 'preset' },
-              { label: 'Пустая', value: 'empty' },
+              { label: t.fromSample, value: 'preset' },
+              { label: t.blank, value: 'empty' },
             ]}
           />
 
           <Text size='sm' c='dimmed'>
             {source === 'preset'
-              ? 'Скопирует продукты из предустановленной раскладки — их можно будет изменить.'
-              : 'Создаст одно пустое меню — добавьте продукты и при необходимости новые меню кнопкой +.'}
+              ? t.copyHint
+              : t.blankHint}
           </Text>
 
-          <TextInput label='Название' value={name} onChange={e => setName(e.target.value)} />
+          <TextInput label={t.name} value={name} onChange={e => setName(e.target.value)} />
           <NumberInput
             inputMode="numeric"
-            label='Количество человек'
+            label={t.people}
             min={1}
             step={1}
             value={people}
@@ -273,7 +274,7 @@ export default function CustomLayoutsPage() {
           />
           <NumberInput
             inputMode="numeric"
-            label='Количество дней'
+            label={t.days}
             min={1}
             max={90}
             step={1}
@@ -282,7 +283,7 @@ export default function CustomLayoutsPage() {
           />
 
           <Button onClick={createLayout}>
-            {source === 'preset' ? 'Создать из пресета' : 'Создать пустую'}
+            {source === 'preset' ? t.createSample : t.createBlank}
           </Button>
         </Stack>
       </Modal>

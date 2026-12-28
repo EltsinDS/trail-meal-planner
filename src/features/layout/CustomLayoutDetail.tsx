@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/app/language";
 import { Button, Group, Modal, Stack, Tabs, Text, TextInput } from "@mantine/core";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import type { CustomLayout, MealKey, MenuDay, ProductLine } from "@/src/app/types/layout";
@@ -28,6 +29,7 @@ function LayoutNameInput({
   name: string;
   onCommit: (name: string) => void;
 }) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState(name);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ function LayoutNameInput({
   }, [name]);
 
   const commit = () => {
-    const nextName = draft.trim() || "Новая раскладка";
+    const nextName = draft.trim() || t.newPlan;
     setDraft(nextName);
     if (nextName !== name) {
       onCommit(nextName);
@@ -44,8 +46,8 @@ function LayoutNameInput({
 
   return (
     <TextInput
-      label="Название раскладки"
-      description="Новый адрес страницы применится после выхода из поля"
+      label={t.planName}
+      description={t.renameHint}
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
@@ -96,6 +98,7 @@ export function CustomLayoutDetail({
   onLayoutChange: (next: CustomLayout, prevSlug: string) => void;
   resolveSlug: (name: string) => string;
 }) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState(menuTabValue(0));
   const [menuIndexToDelete, setMenuIndexToDelete] = useState<number | null>(null);
   const isMobile = useIsMobile();
@@ -190,8 +193,8 @@ export function CustomLayoutDetail({
     <Stack gap="lg">
       <LayoutPageHeader
         title={layout.name}
-        subtitle="Редактируйте меню, доп. продукты и параметры поездки. Текстовые поля сохраняются при выходе из поля."
-        badge="Своя раскладка"
+        subtitle={t.editHint}
+        badge={t.customLong}
         actions={<InstructionsButton />}
         nameInput={<LayoutNameInput name={layout.name} onCommit={handleNameCommit} />}
       />
@@ -224,12 +227,12 @@ export function CustomLayoutDetail({
 
         <Tabs.Panel value="extra" pt="md">
           <ProductLinesSection
-            title="Доп. продукты"
+            title={t.extras}
             lines={layout.extraProducts}
             people={layout.people}
             isEditable
             quantityMode="absolute"
-            quantityLabel="Количество"
+            quantityLabel={t.quantity}
             onChangeLines={handleExtraProductsChange}
           />
         </Tabs.Panel>
@@ -247,7 +250,7 @@ export function CustomLayoutDetail({
       <Modal
         opened={menuIndexToDelete !== null}
         onClose={() => setMenuIndexToDelete(null)}
-        title="Удалить меню?"
+        title={t.deleteMenu}
         centered={!isMobile}
         fullScreen={isMobile}
         size={isMobile ? "100%" : "sm"}
@@ -255,15 +258,15 @@ export function CustomLayoutDetail({
         <Stack gap="md">
           <Text size="sm">
             {menuIndexToDelete !== null
-              ? `Меню ${menuIndexToDelete + 1} и все продукты в нём будут удалены без возможности восстановления.`
+              ? t.confirmDelete(menuIndexToDelete + 1)
               : null}
           </Text>
           <Group justify="flex-end" gap="sm">
             <Button variant="default" onClick={() => setMenuIndexToDelete(null)}>
-              Отмена
+              {t.cancel}
             </Button>
             <Button color="red" onClick={confirmRemoveMenu}>
-              Удалить
+              {t.remove}
             </Button>
           </Group>
         </Stack>
