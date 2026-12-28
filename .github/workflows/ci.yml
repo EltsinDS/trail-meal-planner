@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker build -t trail:test .
+      - name: Check production routes
+        run: |
+          docker run -d --name trail --read-only --tmpfs /tmp --cap-drop ALL -p 127.0.0.1:3010:3000 trail:test
+          trap 'docker stop trail' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsSL http://127.0.0.1:3010/ -o /dev/null
+          curl -fsS http://127.0.0.1:3010/custom -o /dev/null

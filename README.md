@@ -1,0 +1,35 @@
+# Trail Meal Planner
+
+Plan food for a group hike or camping trip. Choose a repeating menu, enter the number of people and days, and get a shopping list with quantities. Export a printable PDF for the trail or a JSON file for editing on another device.
+
+The interface is currently in Russian. Open **Предустановленная** for the three-day sample, then **Закупка** for the shopping list. Use **Своя раскладка** to create or copy a plan.
+
+## Data portability
+
+Custom plans live in browser storage for the current site. Under **Свои раскладки**, use **Экспорт JSON** before switching browsers or domains. Use **Импорт JSON** on the destination. Version 1 accepts files up to 5 MiB. Imported plans get unique links. Existing plans keep their links. PDF generation runs locally in the browser.
+
+## Local development
+
+Use Node.js 26 and Yarn Classic 1.22.22.
+
+```sh
+yarn install --frozen-lockfile
+yarn dev
+```
+
+Open http://localhost:3000. Run `yarn lint`, `yarn test` and `yarn build` before submitting changes. The [manual test matrix](TEST_CASES.md) covers planning and responsive layouts.
+
+## Self-hosting
+
+```sh
+docker build -t trail-meal-planner .
+docker run --rm --cap-drop ALL -p 127.0.0.1:3000:3000 trail-meal-planner
+```
+
+The Docker build runs lint, Vitest and the Next.js production build. The runtime serves the standalone app as an unprivileged user. Use a trusted HTTPS reverse proxy for remote access.
+
+## Roadmap
+
+English localization, regional units, accessible mobile editing, offline use and localized landing pages. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+
+Roboto Regular (copyright 2015 Google Inc.) comes from [Google Fonts](https://github.com/googlefonts/roboto-2/blob/main/src/hinted/Roboto-Regular.ttf) under the [Apache 2.0 font license](public/fonts/LICENSE.txt).
