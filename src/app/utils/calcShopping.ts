@@ -2,20 +2,11 @@ import type { MenuDay, ProductLine } from "@/src/app/types/layout";
 
 import { getMenuIndexForTripDay, getRepeats } from "@/src/app/utils/repeat";
 
-type TotalsByName = Record<string, number>;
-type UnitsByName = Record<string, string | undefined>;
+type ShoppingRow = { name: string; total: number; unit?: string };
 
-function addToTotals(
-  totals: TotalsByName,
-  units: UnitsByName,
-  productName: string,
-  quantity: number,
-  unit?: string,
-) {
-  totals[productName] = (totals[productName] ?? 0) + quantity;
-  if (unit?.trim() && !units[productName]) {
-    units[productName] = unit.trim();
-  }
+// Units are free text. Separate them without guessing conversions or package sizes.
+export function shoppingRowKey(row: Pick<ShoppingRow, "name" | "unit">) {
+  return JSON.stringify([row.name, row.unit]);
 }
 
 export type ShoppingSummary = {
@@ -24,7 +15,7 @@ export type ShoppingSummary = {
    * Для каждого дня поездки (индексация с 0): какой номер меню использовать.
    */
   menuIndexForTripDay: number[];
-  totalsByName: Array<{ name: string; total: number; unit?: string }>;
+  totalsByName: ShoppingRow[];
 };
 
 export function calculateShoppingSummary({
@@ -41,35 +32,29 @@ export function calculateShoppingSummary({
     getMenuIndexForTripDay(i, patternLength),
   );
 
-  const totalsMap: TotalsByName = Object.create(null);
-  const unitsMap: UnitsByName = Object.create(null);
+  const totals = new Map<string, ShoppingRow>();
+  const add = (line: ProductLine, quantity: number) => {
+    const name = line.name.trim();
+    if (!name) return;
+    const unit = line.unit?.trim() || undefined;
+    const key = shoppingRowKey({ name, unit });
+    const total = (totals.get(key)?.total ?? 0) + quantity;
+    totals.set(key, { name, unit, total });
+  };
 
   for (let menuIndex = 0; menuIndex < patternLength; menuIndex++) {
     const times = repeats[menuIndex] ?? 0;
     const menu = menus[menuIndex];
     if (!menu) continue;
 
-    const addMeal = (lines: ProductLine[]) => {
-      for (const line of lines) {
-        if (!line.name.trim()) continue;
-        addToTotals(totalsMap, unitsMap, line.name, line.perPerson * people * times, line.unit);
-      }
-    };
-
-    addMeal(menu.breakfast);
-    addMeal(menu.lunch);
-    addMeal(menu.dinner);
+    for (const meal of [menu.breakfast, menu.lunch, menu.dinner]) {
+      for (const line of meal) add(line, line.perPerson * people * times);
+    }
   }
 
-  for (const extra of extraProducts) {
-    if (!extra.name.trim()) continue;
-    addToTotals(totalsMap, unitsMap, extra.name, extra.perPerson, extra.unit);
-  }
+  for (const extra of extraProducts) add(extra, extra.perPerson);
 
-  const totalsByName = Object.entries(totalsMap)
-    .map(([name, total]) => ({ name, total, unit: unitsMap[name] }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const totalsByName = [...totals.values()].sort((a, b) => a.name.localeCompare(b.name));
 
   return { repeats, menuIndexForTripDay, totalsByName };
 }
-

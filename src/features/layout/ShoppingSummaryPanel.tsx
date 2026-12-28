@@ -2,7 +2,7 @@
 
 import { Alert, Badge, Box, Group, Paper, ScrollArea, Stack, Table, Text } from "@mantine/core";
 import { memo, useMemo } from "react";
-import type { ShoppingSummary } from "@/src/app/utils/calcShopping";
+import { shoppingRowKey, type ShoppingSummary } from "@/src/app/utils/calcShopping";
 import { formatQuantityWithUnit } from "@/src/app/utils/formatNumber";
 import { formatMenuRepeats } from "@/src/app/utils/menu";
 import type { LayoutPdfData } from "@/src/app/utils/exportLayoutPdf";
@@ -105,7 +105,7 @@ export const ShoppingSummaryPanel = memo(function ShoppingSummaryPanel({
           <>
             <Stack gap="sm" hiddenFrom="sm">
               {summary.totalsByName.map((row) => (
-                <Paper key={row.name} withBorder radius="sm" p="sm">
+                <Paper key={shoppingRowKey(row)} withBorder radius="sm" p="sm">
                   <Group justify="space-between" align="flex-start" wrap="nowrap" gap="md">
                     <Text size="sm" style={{ wordBreak: "break-word" }}>
                       {row.name}
@@ -129,7 +129,7 @@ export const ShoppingSummaryPanel = memo(function ShoppingSummaryPanel({
                   </Table.Thead>
                   <Table.Tbody>
                     {summary.totalsByName.map((row) => (
-                      <Table.Tr key={row.name}>
+                      <Table.Tr key={shoppingRowKey(row)}>
                         <Table.Td>{row.name}</Table.Td>
                         <Table.Td>{formatQuantityWithUnit(row.total, row.unit)}</Table.Td>
                       </Table.Tr>
