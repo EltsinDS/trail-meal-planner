@@ -49,3 +49,7 @@ The application code is available under the [MIT License](LICENSE). The bundled 
 ### PDF language
 
 In the shopping list, choose RU or EN beside **Скачать PDF**. The choice is saved on the current device. It changes meal labels, table headings, dates and decimal formatting in the PDF. Plan names, product names, quantities and units keep their original meaning. The editor remains in Russian.
+
+## Release rehearsal
+
+After the main branch CI passes, select **Actions → Release rehearsal → Run workflow** on main. Enter the full 40-character commit SHA you reviewed. If main advanced, review the new commit before retrying. The workflow checks the candidate on a temporary GitHub-hosted runner and records the result in the run summary. It has read-only repository access. Publishing and deployment remain separate.

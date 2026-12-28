@@ -1,0 +1,68 @@
+name: Release rehearsal
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit (full SHA)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-rehearsal
+  cancel-in-progress: false
+
+jobs:
+  verify-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Require an explicitly reviewed main revision
+        env:
+          REVIEWED_SHA: ${{ inputs.revision }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == "EltsinDS/trail-meal-planner" ]] || exit 1
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || exit 1
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build and verify the deployment candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="trail-rehearsal:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image" .
+          trap 'docker image rm "$image" > /dev/null' EXIT
+          test "$(docker image inspect -f '{{.Config.User}}' "$image")" = node
+          id=$(docker run --network none -d --read-only --tmpfs /tmp --tmpfs /app/.next/cache:uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges "$image")
+          trap 'docker rm -f "$id" > /dev/null; docker image rm "$image" > /dev/null' EXIT
+          docker exec -i "$id" node <<'JS'
+          const { setTimeout: wait } = require("node:timers/promises");
+          async function verify() {
+            for (const [route, type] of [
+              ["/", "text/html"], ["/preset", "text/html"], ["/custom", "text/html"],
+              ["/worker.js", "javascript"], ["/manifest.webmanifest", "manifest+json"]
+            ]) {
+              let response;
+              for (let i = 0; i < 30 && !response; i++) {
+                try {
+                  response = await fetch("http://127.0.0.1:3000" + route, { signal: AbortSignal.timeout(3000) });
+                } catch { await wait(500); }
+              }
+              if (response?.status !== 200 || !response.headers.get("content-type")?.includes(type)) {
+                throw new Error("Unexpected response for " + route);
+              }
+              console.log("OK", route);
+            }
+          }
+          verify().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
+          printf 'Verified revision %s, local image %s\n' "$GITHUB_SHA" "$(docker image inspect -f '{{.Id}}' "$image")" >> "$GITHUB_STEP_SUMMARY"
