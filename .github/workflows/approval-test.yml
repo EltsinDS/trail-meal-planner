@@ -1,0 +1,15 @@
+name: Test release approval
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  approval:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: approval-test
+    steps:
+      - name: Confirm approval without releasing anything
+        run: echo "Approval test passed for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

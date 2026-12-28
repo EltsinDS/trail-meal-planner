@@ -53,3 +53,7 @@ In the shopping list, choose RU or EN beside **Скачать PDF**. The choice 
 ## Release rehearsal
 
 After the main branch CI passes, select **Actions → Release rehearsal → Run workflow** on main. Enter the full 40-character commit SHA you reviewed. If main advanced, review the new commit before retrying. The workflow checks the candidate on a temporary GitHub-hosted runner and records the result in the run summary. It has read-only repository access. Publishing and deployment remain separate.
+
+### Test the approval rule
+
+Configure the environment `approval-test` with a required reviewer, no secrets and deployment access restricted to the main branch. Select **Actions → Test release approval → Run workflow** on main. Verify that the job waits for review. Cancel it to test the blocked path, or approve it to write the commit SHA to the run summary. The job has no repository permissions and performs no checkout, publication or deployment. Without an environment protection rule, GitHub can start this job immediately.
