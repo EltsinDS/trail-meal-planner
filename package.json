@@ -5,10 +5,10 @@
   "packageManager": "yarn@1.22.22",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node offline/generate.mjs",
     "start": "next start",
     "lint": "eslint app src",
-    "test": "vitest run",
+    "test": "vitest run && node offline/check.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {

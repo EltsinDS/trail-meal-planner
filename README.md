@@ -8,6 +8,12 @@ The interface is currently in Russian. Open **Предустановленная
 
 Custom plans live in browser storage for the current site. Under **Свои раскладки**, use **Экспорт JSON** before switching browsers or domains. Use **Импорт JSON** on the destination. Version 1 accepts files up to 5 MiB. Imported plans get unique links. Existing plans keep their links. PDF generation runs locally in the browser.
 
+## Offline use
+
+Serve a production build on its own HTTPS origin or localhost. Open it online first and allow the browser to finish downloading the app. A service worker stores the application pages, scripts, styles and PDF font. Saved plans remain in local storage on that device. Keep a JSON export before clearing site data or changing the site address.
+
+Offline navigation supports the preset, the plan list and direct links to plans already on the device. Close all tabs after reconnecting to let a downloaded update take over. Private browsing, disabled site storage and cache eviction can limit offline use.
+
 ## Local development
 
 Use Node.js 26 and Yarn Classic 1.22.22.
@@ -30,7 +36,7 @@ The Docker build runs lint, Vitest and the Next.js production build. The runtime
 
 ## Roadmap
 
-English localization, regional units, accessible mobile editing, offline use and localized landing pages. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+English localization, regional units, accessible mobile editing and localized landing pages. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 
 Roboto Regular (copyright 2015 Google Inc.) comes from [Google Fonts](https://github.com/googlefonts/roboto-2/blob/main/src/hinted/Roboto-Regular.ttf) under the [Apache 2.0 font license](public/fonts/LICENSE.txt).
 
